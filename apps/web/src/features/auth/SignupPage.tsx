@@ -1,13 +1,45 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import { IS_DEV_FIXTURES_ENABLED } from '@/api/client'
 import { useAuth } from '@/auth/AuthContext'
-import { Button, Card } from '@/design-system/primitives'
+import { Button, Card, InlineAlert } from '@/design-system/primitives'
 
 export function SignupPage() {
   const navigate = useNavigate()
   const { isAuthenticated, loginDemo } = useAuth()
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
+
   if (!IS_DEV_FIXTURES_ENABLED && isAuthenticated) return <Navigate to="/onboarding" replace />
+
+  const handleSendOtp = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!username.trim() || !email.trim()) {
+      setErrorMsg('Enter a username and valid email address.')
+      return
+    }
+    setErrorMsg(null)
+    if (IS_DEV_FIXTURES_ENABLED) {
+      setOtpSent(true)
+    } else {
+      window.location.href = `/api/v1/auth/login?login_hint=${encodeURIComponent(email.trim())}`
+    }
+  }
+
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (otpCode.trim().length !== 6) {
+      setErrorMsg('Enter the 6-digit OTP sent to your email.')
+      return
+    }
+    setErrorMsg(null)
+    loginDemo()
+    navigate('/onboarding')
+  }
 
   return (
     <div
@@ -44,28 +76,81 @@ export function SignupPage() {
                 <span className="font-serif-editorial font-normal italic">FinRuntime</span>
               </h1>
               <p className="type-caption mt-1 text-slate-500">
-                Create an account through your identity provider, then set up your workspace.
+                Verify your email with a one-time code before creating a workspace.
               </p>
             </div>
 
-            {IS_DEV_FIXTURES_ENABLED ? (
-              <Button
-                variant="primary"
-                className="w-full rounded-full"
-                onClick={() => {
-                  loginDemo()
-                  navigate('/onboarding')
-                }}
-              >
-                Continue to workspace setup
-              </Button>
+            {errorMsg && (
+              <InlineAlert tone="danger" title="Sign-up error">
+                {errorMsg}
+              </InlineAlert>
+            )}
+
+            {!otpSent ? (
+              <form className="space-y-4" onSubmit={handleSendOtp}>
+                <label className="block space-y-1">
+                  <span className="type-caption font-medium text-slate-700">Username</span>
+                  <input
+                    type="text"
+                    required
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="aarav_mehta"
+                    className="type-body w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[#111315]"
+                  />
+                </label>
+
+                <label className="block space-y-1">
+                  <span className="type-caption font-medium text-slate-700">Email</span>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="aarav@company.in"
+                    className="type-body w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[#111315]"
+                  />
+                </label>
+
+                <Button type="submit" variant="primary" className="w-full rounded-full">
+                  Send Email OTP
+                </Button>
+              </form>
             ) : (
-              <a
-                href="/api/v1/auth/login"
-                className="btn-spring type-caption inline-flex w-full justify-center rounded-full bg-[#111315] px-6 py-3 font-medium text-white hover:bg-slate-800"
-              >
-                Continue to sign up
-              </a>
+              <form className="space-y-4" onSubmit={handleVerifyOtp}>
+                <InlineAlert tone="info" title="Dev OTP Sent">
+                  Enter any 6-digit code (e.g. <span className="font-mono font-semibold">123456</span>) for{' '}
+                  {email}. In production, Clerk sends the live email OTP.
+                </InlineAlert>
+
+                <label className="block space-y-1">
+                  <span className="type-caption font-medium text-slate-700">6-digit OTP</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="123456"
+                    className="type-body w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono tracking-widest text-[#111315]"
+                  />
+                </label>
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="rounded-full"
+                    onClick={() => setOtpSent(false)}
+                  >
+                    Back
+                  </Button>
+                  <Button type="submit" variant="primary" className="flex-1 rounded-full">
+                    Verify & Continue
+                  </Button>
+                </div>
+              </form>
             )}
 
             <div className="type-caption border-t border-slate-100 pt-4 text-center text-slate-500">

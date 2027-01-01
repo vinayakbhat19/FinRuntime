@@ -1,15 +1,52 @@
+import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ShieldCheck } from 'lucide-react'
 import { IS_DEV_FIXTURES_ENABLED } from '@/api/client'
 import { DEMO_PERSONAS } from '@/api/devFixtures'
 import { DEFAULT_WORKSPACE_ID, useAuth } from '@/auth/AuthContext'
-import { Card, StatusBadge } from '@/design-system/primitives'
+import { Button, Card, InlineAlert, StatusBadge } from '@/design-system/primitives'
 
 export function LoginPage() {
   const navigate = useNavigate()
-  const { isAuthenticated, switchDemoPersona } = useAuth()
+  const { isAuthenticated, switchDemoPersona, loginDemo } = useAuth()
+  const [email, setEmail] = useState('')
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   if (!IS_DEV_FIXTURES_ENABLED && isAuthenticated) return <Navigate to="/onboarding" replace />
+
+  const handleSendOtp = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!email.trim()) {
+      setErrorMsg('Enter your email address.')
+      return
+    }
+    setErrorMsg(null)
+    if (IS_DEV_FIXTURES_ENABLED) {
+      setOtpSent(true)
+    } else {
+      window.location.href = `/api/v1/auth/login?login_hint=${encodeURIComponent(email.trim())}`
+    }
+  }
+
+  const handleVerifyOtp = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (otpCode.trim().length !== 6) {
+      setErrorMsg('Enter the 6-digit OTP sent to your email.')
+      return
+    }
+    setErrorMsg(null)
+    const matched = DEMO_PERSONAS.find(
+      (p) => p.user.email?.toLowerCase() === email.trim().toLowerCase(),
+    )
+    if (matched) {
+      switchDemoPersona(matched.role_key)
+    } else {
+      loginDemo()
+    }
+    navigate(`/app/${DEFAULT_WORKSPACE_ID}/overview`)
+  }
 
   return (
     <div
@@ -18,7 +55,6 @@ export function LoginPage() {
         background: 'linear-gradient(180deg, #F5F7FA 0%, #E3ECF1 65%, #F7F8FA 100%)',
       }}
     >
-      {/* 12-column Header */}
       <header className="mx-auto grid max-w-6xl grid-cols-12 items-center gap-5 pb-10">
         <div className="col-span-6">
           <Link to="/" className="inline-flex items-center gap-2">
@@ -38,7 +74,6 @@ export function LoginPage() {
         </div>
       </header>
 
-      {/* 12-column Centered Card */}
       <main className="mx-auto grid max-w-6xl grid-cols-12 gap-5">
         <div className="col-span-12 md:col-span-8 md:col-start-3 lg:col-span-6 lg:col-start-4">
           <Card className="space-y-6 p-7">
@@ -48,17 +83,69 @@ export function LoginPage() {
                 <span className="font-serif-editorial font-normal italic">FinRuntime</span>
               </h1>
               <p className="type-caption mt-1 text-slate-500">
-                Sign in through your identity provider to continue to your workspace.
+                Sign in with a one-time verification code sent to your email.
               </p>
             </div>
 
-            {!IS_DEV_FIXTURES_ENABLED && (
-              <a
-                href="/api/v1/auth/login"
-                className="btn-spring type-caption inline-flex w-full justify-center rounded-full bg-[#111315] px-6 py-3 font-medium text-white hover:bg-slate-800"
-              >
-                Continue to log in
-              </a>
+            {errorMsg && (
+              <InlineAlert tone="danger" title="Sign-in error">
+                {errorMsg}
+              </InlineAlert>
+            )}
+
+            {!otpSent ? (
+              <form className="space-y-4" onSubmit={handleSendOtp}>
+                <label className="block space-y-1">
+                  <span className="type-caption font-medium text-slate-700">Email</span>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="aarav@kestrelpay.in"
+                    className="type-body w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-[#111315]"
+                  />
+                </label>
+
+                <Button type="submit" variant="primary" className="w-full rounded-full">
+                  Send Email OTP
+                </Button>
+              </form>
+            ) : (
+              <form className="space-y-4" onSubmit={handleVerifyOtp}>
+                <InlineAlert tone="info" title="Dev OTP Sent">
+                  Enter any 6-digit code (e.g. <span className="font-mono font-semibold">123456</span>) for{' '}
+                  {email}. In production, Clerk sends the live email OTP.
+                </InlineAlert>
+
+                <label className="block space-y-1">
+                  <span className="type-caption font-medium text-slate-700">6-digit OTP</span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    required
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value)}
+                    placeholder="123456"
+                    className="type-body w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 font-mono tracking-widest text-[#111315]"
+                  />
+                </label>
+
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="rounded-full"
+                    onClick={() => setOtpSent(false)}
+                  >
+                    Back
+                  </Button>
+                  <Button type="submit" variant="primary" className="flex-1 rounded-full">
+                    Verify & Log in
+                  </Button>
+                </div>
+              </form>
             )}
 
             {IS_DEV_FIXTURES_ENABLED && (
@@ -95,7 +182,7 @@ export function LoginPage() {
             <div className="type-caption border-t border-slate-100 pt-4 text-center text-slate-500">
               New to FinRuntime?{' '}
               <Link to="/signup" className="font-semibold text-[#111315] hover:underline">
-                Sign up with email
+                Sign up with email OTP
               </Link>
             </div>
           </Card>
