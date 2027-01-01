@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #F7F8FA;
+  --color-surface: #FFFFFF;
+  --color-ink: #111315;
+  --color-ink-muted: #64748B;
+  --color-accent: #0F766E;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+
+  .font-serif-editorial {
+    font-family: var(--font-serif);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Strict 4-Size Type Scale across all screens */
+  .type-display {
+    font-size: clamp(2.5rem, 4.5vw, 3.5rem);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+
+  .type-h2 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .type-body {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .type-caption {
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+
+  @keyframes trainSway {
+    0%, 100% {
+      transform: scale(1.03) translate3d(0px, 0px, 0px) rotate(0deg);
+    }
+    25% {
+      transform: scale(1.03) translate3d(2px, -1.5px, 0px) rotate(0.15deg);
+    }
+    50% {
+      transform: scale(1.03) translate3d(0px, 1px, 0px) rotate(0deg);
+    }
+    75% {
+      transform: scale(1.03) translate3d(-2px, -1px, 0px) rotate(-0.15deg);
+    }
+  }
+
+  @keyframes tunnelStreak {
+    0% {
+      transform: translateX(110%);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.75;
+    }
+    85% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+  }
+
+  .animate-train-sway {
+    animation: trainSway 3.6s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-tunnel-streak {
+    animation: tunnelStreak 1.9s linear infinite;
+    will-change: transform, opacity;
+  }
+
+  .animate-tunnel-streak-delayed {
+    animation: tunnelStreak 2.4s linear 0.9s infinite;
+    will-change: transform, opacity;
+  }
+
+  @keyframes mosaicDriftUp {
+    0% {
+      transform: translateY(0%);
+    }
+    100% {
+      transform: translateY(-50%);
+    }
+  }
+
+  @keyframes mosaicDriftDown {
+    0% {
+      transform: translateY(-50%);
+    }
+    100% {
+      transform: translateY(0%);
+    }
+  }
+
+  .animate-mosaic-up {
+    animation: mosaicDriftUp 28s linear infinite;
+    will-change: transform;
+  }
+
+  .animate-mosaic-down {
+    animation: mosaicDriftDown 32s linear infinite;
+    will-change: transform;
+  }
+
+  /* Springy button micro-interaction across all buttons */
+  .btn-spring {
+    transition:
+      transform 170ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 170ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .btn-spring:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+
+  .btn-spring:active:not(:disabled) {
+    transform: translateY(0px) scale(0.97);
+  }
+
+  @keyframes popoverIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .animate-popover-in {
+    animation: popoverIn 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  html.dark body {
+    background-color: #0B1120;
+    color: #F8FAFC;
+  }
+
+  :focus-visible {
+    outline: 2px solid #111315;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    .animate-mosaic-up,
+    .animate-mosaic-down,
+    .animate-train-sway,
+    .animate-tunnel-streak,
+    .animate-tunnel-streak-delayed {
+      animation: none !important;
+      transform: none !important;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

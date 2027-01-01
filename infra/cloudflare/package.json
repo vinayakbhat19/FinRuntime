@@ -1,0 +1,17 @@
+{
+  "name": "@finruntime/cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "auth": "wrangler whoami",
+    "dev": "wrangler dev",
+    "check": "wrangler deploy --dry-run",
+    "deploy": "wrangler deploy",
+    "hybrid:deploy": "wrangler deploy --config wrangler.hybrid.jsonc",
+    "demo:build": "node build-demo.mjs",
+    "demo:deploy": "npm run demo:build && wrangler deploy --config wrangler.demo.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

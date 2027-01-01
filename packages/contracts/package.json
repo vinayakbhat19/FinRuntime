@@ -1,0 +1,11 @@
+{
+  "name": "@finruntime/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "generate": "../../apps/api/.venv/bin/python ../../apps/api/export_openapi.py && openapi-typescript openapi.json -o types.ts"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0"
+  }
+}

@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: finruntime-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: ./apps/api
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: FINRUNTIME_ENABLE_MCP
+        value: "true"
+      - key: FINRUNTIME_ENABLE_SIGNUP
+        value: "true"
+      - key: FINRUNTIME_PUBLIC_URL
+        sync: false
+      - key: FINRUNTIME_DATABASE_URL
+        sync: false
+      - key: FINRUNTIME_ISSUER
+        sync: false
+      - key: FINRUNTIME_JWKS_URL
+        sync: false
+      - key: FINRUNTIME_WEB_AUDIENCE
+        sync: false
+      - key: FINRUNTIME_WEB_CLIENT_ID
+        sync: false
+      - key: FINRUNTIME_OIDC_AUTHORIZATION_URL
+        sync: false
+      - key: FINRUNTIME_OIDC_TOKEN_URL
+        sync: false
+      - key: FINRUNTIME_OIDC_CLIENT_SECRET
+        sync: false
+      - key: FINRUNTIME_CONNECTOR_CLIENT_IDS
+        value: "[]"

@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "finruntime",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "../../apps/web/dist",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api", "/api/*", "/mcp", "/mcp/*", "/healthz", "/readyz", "/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/*"]
+  },
+  "containers": [
+    {
+      "name": "finruntime-api",
+      "class_name": "FinRuntimeApi",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "api": {
+          "dockerfile": "../../apps/api/Dockerfile",
+          "build_context": "../../apps/api"
+        }
+      }
+    }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "API", "class_name": "FinRuntimeApi" }]
+  },
+  "exports": { "FinRuntimeApi": { "type": "durable-object", "storage": "sqlite" } },
+  "vars": {
+    "FINRUNTIME_ENABLE_MCP": "true",
+    "FINRUNTIME_ENABLE_SIGNUP": "true"
+  },
+  "secrets": {
+    "required": [
+      "FINRUNTIME_PUBLIC_URL",
+      "FINRUNTIME_DATABASE_URL",
+      "FINRUNTIME_ISSUER",
+      "FINRUNTIME_JWKS_URL",
+      "FINRUNTIME_WEB_AUDIENCE",
+      "FINRUNTIME_WEB_CLIENT_ID",
+      "FINRUNTIME_OIDC_AUTHORIZATION_URL",
+      "FINRUNTIME_OIDC_TOKEN_URL",
+      "FINRUNTIME_OIDC_CLIENT_SECRET",
+      "FINRUNTIME_CONNECTOR_CLIENT_IDS"
+    ]
+  },
+  "observability": { "logs": { "enabled": true, "invocation_logs": false } }
+}
